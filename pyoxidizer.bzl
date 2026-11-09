@@ -27,6 +27,7 @@ def make_exe():
     pip_args = [
         "acquire==" + VARS["version"],
         "asn1crypto",
+        "dissect.apfs",
         "dissect.cim",
         "dissect.clfs",
         "dissect.cstruct",

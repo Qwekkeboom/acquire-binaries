@@ -9,7 +9,12 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VERSION: 3.22
+  # VERSION: the acquire release to package (pip pin and PyOxidizer version var)
+  # RELEASE: the tag and asset name for this build (allows -rN respins of the
+  #           same acquire release without moving the original tag)
+  # Both quoted: unquoted values like 3.30 would parse as float 3.3
+  VERSION: "3.22"
+  RELEASE: "3.22-r1"
 
 permissions:
   contents: read
@@ -88,7 +93,7 @@ jobs:
         run: cargo install --git https://github.com/fox-it/pyoxidizer --branch esxi-compatibility pyoxidizer --force --locked
 
       - name: Install dependencies
-        run: /opt/python/cp310-cp310/bin/pip install "acquire==${{ env.VERSION }}" "dissect.target[full]"
+        run: /opt/python/cp310-cp310/bin/pip install pyoxidizer "acquire==${{ env.VERSION }}" "dissect.target[full]"
 
       - name: Build binary
         run: |
@@ -215,10 +220,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Verify tag matches VERSION
+      - name: Verify tag matches RELEASE
         run: |
-          if [ "$GITHUB_REF_NAME" != "$VERSION" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match workflow VERSION $VERSION - bump VERSION or use a matching tag."
+          if [ "$GITHUB_REF_NAME" != "$RELEASE" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match workflow RELEASE $RELEASE - bump RELEASE or use a matching tag."
             exit 1
           fi
 
@@ -230,10 +235,10 @@ jobs:
       - name: Prepare release assets
         run: |
           mkdir release
-          mv dist/acquire-linux/acquire "release/acquire-${VERSION}-linux-x86_64-gnu"
-          mv dist/acquire-linux-musl/acquire "release/acquire-${VERSION}-linux-x86_64-musl"
-          mv dist/acquire-windows/acquire.exe "release/acquire-${VERSION}-windows-x86_64.exe"
-          mv dist/acquire-macos/acquire "release/acquire-${VERSION}-macos-universal2"
+          mv dist/acquire-linux/acquire "release/acquire-${RELEASE}-linux-x86_64-gnu"
+          mv dist/acquire-linux-musl/acquire "release/acquire-${RELEASE}-linux-x86_64-musl"
+          mv dist/acquire-windows/acquire.exe "release/acquire-${RELEASE}-windows-x86_64.exe"
+          mv dist/acquire-macos/acquire "release/acquire-${RELEASE}-macos-universal2"
           cd release && sha256sum * > SHA256SUMS
           ls -l
 
