@@ -84,6 +84,12 @@ def make_exe():
         if resource.name.startswith("Crypto"):
             continue
 
+        # Discard dissect.fve, it is pulled in via dissect.apfs but its native Rust
+        # extension can't be loaded from memory on Windows and macOS, and it can't
+        # decrypt anything anyway since pycryptodome is filtered out above
+        if resource.name.startswith("dissect.fve"):
+            continue
+
         exe.add_python_resource(resource)
 
     # Add the _pluginlist.py "overlay"
